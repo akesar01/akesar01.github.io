@@ -1,0 +1,16 @@
+{
+  "name": "blog",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "paper": "node scripts/new.mjs paper",
+    "post": "node scripts/new.mjs post"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.5.3"
+  }
+}

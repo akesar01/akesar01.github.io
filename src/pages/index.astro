@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import PaperList from '../layouts/PaperList.astro';
+import PostList from '../layouts/PostList.astro';
+import { SITE, link } from '../site';
+import { getPapers, getPosts } from '../content';
+
+const papers = await getPapers();
+const posts = await getPosts();
+---
+
+<Base>
+  <h1>{SITE.title}</h1>
+  <p class="lede">{SITE.intro}</p>
+
+  <h2 class="section-label">
+    Recently read <a href={link('/papers/')}>All {papers.length} papers →</a>
+  </h2>
+  {papers.length ? <PaperList papers={papers.slice(0, 8)} /> : <p class="meta">No papers yet.</p>}
+
+  <h2 class="section-label">
+    Blog <a href={link('/posts/')}>All posts →</a>
+  </h2>
+  {posts.length ? <PostList posts={posts.slice(0, 5)} /> : <p class="meta">No posts yet.</p>}
+</Base>

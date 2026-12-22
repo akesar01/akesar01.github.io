@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { link, formatDate, tagSlug } from '../site';
+
+interface Props {
+  papers: CollectionEntry<'papers'>[];
+}
+const { papers } = Astro.props;
+---
+
+<ul class="entries">
+  {
+    papers.map((p) => (
+      <li>
+        <a class="title" href={link(`/papers/${p.id}/`)}>
+          {p.data.title}
+        </a>
+        {p.data.favorite && <span class="star" title="Favourite" aria-label="Favourite"> ★</span>}
+        {p.data.draft && <span class="draft">Draft</span>}
+        {p.data.tldr && <p class="tldr">{p.data.tldr}</p>}
+        <p class="meta">
+          Read {formatDate(p.data.readOn)}
+          {p.data.authors.length > 0 && (
+            <span>
+              {' · '}
+              {p.data.authors[0]}
+              {p.data.authors.length > 1 && ' et al.'}
+            </span>
+          )}
+          {p.data.tags.length > 0 && (
+            <span>
+              {' · '}
+              <span class="tags">
+                {p.data.tags.map((t) => (
+                  <a href={link(`/tags/${tagSlug(t)}/`)}>#{t}</a>
+                ))}
+              </span>
+            </span>
+          )}
+        </p>
+      </li>
+    ))
+  }
+</ul>

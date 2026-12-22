@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { link, formatDate } from '../site';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+const { posts } = Astro.props;
+---
+
+<ul class="entries">
+  {
+    posts.map((p) => (
+      <li>
+        <a class="title" href={link(`/posts/${p.id}/`)}>
+          {p.data.title}
+        </a>
+        {p.data.draft && <span class="draft">Draft</span>}
+        {p.data.description && <p class="tldr">{p.data.description}</p>}
+        <p class="meta">{formatDate(p.data.date)}</p>
+      </li>
+    ))
+  }
+</ul>

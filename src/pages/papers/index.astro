@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import PaperList from '../../layouts/PaperList.astro';
+import { monthLabel } from '../../site';
+import { getPapers } from '../../content';
+
+const papers = await getPapers();
+
+// Group by the month each paper was read, newest first.
+const months = new Map<string, typeof papers>();
+for (const p of papers) {
+  const key = monthLabel(p.data.readOn);
+  months.set(key, [...(months.get(key) ?? []), p]);
+}
+---
+
+<Base title="Papers" description="Every paper I've read, with short notes.">
+  <h1>Papers</h1>
+  <p class="lede">
+    {papers.length}
+    {papers.length === 1 ? 'paper' : 'papers'} read so far. ★ marks the ones I'd recommend.
+  </p>
+
+  {
+    [...months].map(([month, list]) => (
+      <section>
+        <h2 class="section-label">
+          {month} · {list.length}
+        </h2>
+        <PaperList papers={list} />
+      </section>
+    ))
+  }
+</Base>

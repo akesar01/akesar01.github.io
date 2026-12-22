@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import PaperList from '../../layouts/PaperList.astro';
+import { link, tagSlug } from '../../site';
+import { getPapers } from '../../content';
+
+export async function getStaticPaths() {
+  const papers = await getPapers();
+  const tags = new Map<string, string>();
+  for (const p of papers) for (const t of p.data.tags) tags.set(tagSlug(t), t);
+  return [...tags].map(([slug, name]) => ({
+    params: { tag: slug },
+    props: { name, papers: papers.filter((p) => p.data.tags.some((t) => tagSlug(t) === slug)) },
+  }));
+}
+
+const { name, papers } = Astro.props;
+---
+
+<Base title={`#${name}`} description={`Papers tagged ${name}.`}>
+  <p class="meta"><a href={link('/papers/')}>← Papers</a></p>
+  <h1>#{name}</h1>
+  <p class="lede">{papers.length} {papers.length === 1 ? 'paper' : 'papers'} with this tag.</p>
+  <PaperList papers={papers} />
+</Base>

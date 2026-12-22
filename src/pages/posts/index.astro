@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../layouts/PostList.astro';
+import { getPosts } from '../../content';
+
+const posts = await getPosts();
+---
+
+<Base title="Blog" description="Longer posts.">
+  <h1>Blog</h1>
+  <p class="lede">Longer pieces, when a paper or an idea deserves more than a note.</p>
+  {posts.length ? <PostList posts={posts} /> : <p class="meta">No posts yet.</p>}
+</Base>
