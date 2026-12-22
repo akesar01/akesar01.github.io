@@ -12,3 +12,8 @@ export async function getPosts() {
   const all = await getCollection('posts', visible);
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
+
+export async function getLinks() {
+  const all = await getCollection('links', visible);
+  return all.sort((a, b) => b.data.savedOn.getTime() - a.data.savedOn.getTime());
+}

@@ -27,4 +27,16 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { papers, posts };
+const links = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/links' }),
+  schema: z.object({
+    title: z.string(),
+    url: z.string().url(),
+    savedOn: z.coerce.date(),
+    note: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { papers, posts, links };

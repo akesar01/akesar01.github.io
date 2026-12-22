@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../site';
+
+interface Props {
+  links: CollectionEntry<'links'>[];
+}
+const { links } = Astro.props;
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+
+<ul class="entries">
+  {
+    links.map((l) => (
+      <li>
+        <a class="title" href={l.data.url} rel="noopener">
+          {l.data.title} ↗
+        </a>
+        {l.data.draft && <span class="draft">Draft</span>}
+        {l.data.note && <p class="tldr">{l.data.note}</p>}
+        <p class="meta">
+          {host(l.data.url)} · Saved {formatDate(l.data.savedOn)}
+          {l.data.tags.length > 0 && <span> · {l.data.tags.map((t) => `#${t}`).join(' ')}</span>}
+        </p>
+      </li>
+    ))
+  }
+</ul>

@@ -11,9 +11,10 @@ npm run dev                      # preview at http://localhost:4321 (drafts are 
 npm run paper -- 1706.03762      # new paper note from an arXiv id or link; title, authors, abstract filled in
 npm run paper -- "Paper title"   # new paper note for anything not on arXiv
 npm run post  -- "Post title"    # new blog post
+npm run link  -- https://...     # save a link to someone else's post; add "a note" after it if you like
 ```
 
-New files start with `draft: true`. Drafts show in `npm run dev` and are left out of the
+New papers and posts start with `draft: true`; saved links are public straight away. Drafts show in `npm run dev` and are left out of the
 published site. Set `draft: false` to publish, then commit and push.
 
 ## Where things are
@@ -22,6 +23,7 @@ published site. Set `draft: false` to publish, then commit and push.
 | --- | --- |
 | Paper notes | `src/content/papers/*.md` |
 | Blog posts | `src/content/posts/*.md` |
+| Saved links | `src/content/links/*.md` |
 | Site title, your name, intro text | `src/site.ts` |
 | Colours and fonts | `src/styles/global.css` (top of the file) |
 

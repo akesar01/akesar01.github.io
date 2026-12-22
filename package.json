@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "paper": "node scripts/new.mjs paper",
-    "post": "node scripts/new.mjs post"
+    "post": "node scripts/new.mjs post",
+    "link": "node scripts/new.mjs link"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

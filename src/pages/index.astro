@@ -2,11 +2,13 @@
 import Base from '../layouts/Base.astro';
 import PaperList from '../layouts/PaperList.astro';
 import PostList from '../layouts/PostList.astro';
+import LinkList from '../layouts/LinkList.astro';
 import { SITE, link } from '../site';
-import { getPapers, getPosts } from '../content';
+import { getPapers, getPosts, getLinks } from '../content';
 
 const papers = await getPapers();
 const posts = await getPosts();
+const links = await getLinks();
 ---
 
 <Base>
@@ -17,6 +19,17 @@ const posts = await getPosts();
     Recently read <a href={link('/papers/')}>All {papers.length} papers →</a>
   </h2>
   {papers.length ? <PaperList papers={papers.slice(0, 8)} /> : <p class="meta">No papers yet.</p>}
+
+  {
+    links.length > 0 && (
+      <>
+        <h2 class="section-label">
+          Saved links <a href={link('/links/')}>All {links.length} links →</a>
+        </h2>
+        <LinkList links={links.slice(0, 5)} />
+      </>
+    )
+  }
 
   <h2 class="section-label">
     Blog <a href={link('/posts/')}>All posts →</a>

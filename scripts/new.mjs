@@ -5,6 +5,8 @@
 //   npm run paper -- https://arxiv.org/abs/...   same, from a link
 //   npm run paper -- "Some paper title"          anything else: an empty template
 //   npm run post  -- "My post title"
+//   npm run link  -- https://example.com/a-post   save a link; the page title is fetched for you
+//   npm run link  -- https://example.com/a-post "why it is worth reading"
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,8 +15,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const [kind, ...rest] = process.argv.slice(2);
 const input = rest.join(' ').trim();
 
-if (!['paper', 'post'].includes(kind) || !input) {
-  console.error('Usage:\n  npm run paper -- <arXiv id | arXiv link | "title">\n  npm run post  -- "title"');
+if (!['paper', 'post', 'link'].includes(kind) || !input) {
+  console.error(
+    'Usage:\n  npm run paper -- <arXiv id | arXiv link | "title">\n  npm run post  -- "title"\n  npm run link  -- <url> ["a note"]',
+  );
   process.exit(1);
 }
 
@@ -52,7 +56,44 @@ async function fromArxiv(id) {
   };
 }
 
-if (kind === 'post') {
+async function pageTitle(url) {
+  try {
+    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (link-saver)' }, signal: AbortSignal.timeout(10000) });
+    const html = (await res.text()).slice(0, 200000);
+    const og =
+      html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i)?.[1];
+    const title = og ?? html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+    return title ? clean(title.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))) : '';
+  } catch {
+    return '';
+  }
+}
+
+if (kind === 'link') {
+  const [url, ...noteWords] = rest;
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    console.error(`Not a link: ${url}`);
+    process.exit(1);
+  }
+  const title = (await pageTitle(url)) || `${parsed.hostname}${parsed.pathname}`.replace(/\/$/, '');
+  write(
+    'links',
+    slugify(title),
+    `---
+title: ${yaml(title)}
+url: ${yaml(url)}
+savedOn: ${today}
+note: ${yaml(noteWords.join(' '))}
+tags: []
+draft: false
+---
+`,
+  );
+} else if (kind === 'post') {
   write(
     'posts',
     slugify(input),
