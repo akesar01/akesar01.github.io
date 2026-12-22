@@ -7,12 +7,26 @@
 //   npm run post  -- "My post title"
 //   npm run link  -- https://example.com/a-post   save a link; the page title is fetched for you
 //   npm run link  -- https://example.com/a-post "why it is worth reading"
+//
+// scripts/add.sh (the `blog` command) and the "Add to site" GitHub workflow call this with `add <link> [note]`.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const [kind, ...rest] = process.argv.slice(2);
+let [kind, ...rest] = process.argv.slice(2);
+
+// `add` is the one-step version: it works out whether the link is an arXiv paper or
+// something else, and creates a file that is published straight away.
+const publish = kind === 'add';
+let quickNote = '';
+if (publish) {
+  kind = /arxiv\.org|^\d{4}\.\d{4,5}(v\d+)?$/i.test(rest[0] ?? '') ? 'paper' : 'link';
+  if (kind === 'paper') {
+    quickNote = rest.slice(1).join(' ');
+    rest = rest.slice(0, 1);
+  }
+}
 const input = rest.join(' ').trim();
 
 if (!['paper', 'post', 'link'].includes(kind) || !input) {
@@ -132,11 +146,14 @@ authors:${authors}
 url: ${p.url ? yaml(p.url) : '# paste the link here, or delete this line'}
 readOn: ${today}
 tags: [${p.category ? yaml(p.category) : ''}]
-tldr: ""
+tldr: ${yaml(quickNote)}
 favorite: false
-draft: true
+draft: ${!publish}
 ---
-
+${
+  publish
+    ? `\n## Abstract\n\n> ${p.abstract}\n`
+    : `
 ## What it says
 
 ${p.abstract ? `> ${p.abstract}\n\n*(Abstract, from the paper. Replace with your own summary.)*` : 'Your summary.'}
@@ -148,6 +165,7 @@ ${p.abstract ? `> ${p.abstract}\n\n*(Abstract, from the paper. Replace with your
 ## Open questions
 
 -
-`,
+`
+}`,
   );
 }

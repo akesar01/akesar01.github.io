@@ -1,0 +1,45 @@
+name: Add to site
+
+# Add a paper or a link without a computer: on github.com or in the GitHub phone app,
+# open Actions → "Add to site" → Run workflow, and paste the link.
+on:
+  workflow_dispatch:
+    inputs:
+      link:
+        description: Link to an arXiv paper or to a post
+        required: true
+      note:
+        description: One-line note (optional)
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Create the file
+        env:
+          LINK: ${{ inputs.link }}
+          NOTE: ${{ inputs.note }}
+        run: node scripts/new.mjs add "$LINK" "$NOTE"
+      - name: Commit and push
+        env:
+          LINK: ${{ inputs.link }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content
+          git commit -m "Add $LINK"
+          git push
+      # A push made by a workflow does not start other workflows, so start the publish run by hand.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

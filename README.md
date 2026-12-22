@@ -3,6 +3,19 @@
 A personal site for paper notes and blog posts. Every page is a Markdown file.
 Built with [Astro](https://astro.build), hosted free on GitHub Pages.
 
+## The quick way
+
+```sh
+blog https://arxiv.org/abs/1706.03762                    # works from any folder
+blog https://example.com/some-post "why it is worth reading"
+```
+
+`blog` creates the file, commits and pushes; the item is public about a minute later. An arXiv
+link becomes a paper note (with the abstract), anything else becomes a saved link.
+
+Without a computer: on github.com or in the GitHub phone app, open Actions → "Add to site" →
+Run workflow, and paste the link.
+
 ## Daily use
 
 ```sh
