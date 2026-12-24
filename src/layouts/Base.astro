@@ -7,7 +7,9 @@ interface Props {
   description?: string;
 }
 
-const { title, description = SITE.description } = Astro.props;
+const { title } = Astro.props;
+// `||` not a destructuring default: front matter often carries `description: ""`.
+const description = Astro.props.description?.trim() || SITE.description;
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const path = Astro.url.pathname;
 const nav = [
