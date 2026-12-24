@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { link } from '../site';
+---
+
+<Base title="Page not found">
+  <h1>Page not found</h1>
+  <p class="lede">Nothing lives at this address. The note may have been renamed or removed.</p>
+  <p class="meta">
+    Try <a href={link('/papers/')}>Papers</a>, <a href={link('/links/')}>Links</a> or{' '}
+    <a href={link('/posts/')}>Blog</a>, or go back to the <a href={link('/')}>home page</a>.
+  </p>
+</Base>
