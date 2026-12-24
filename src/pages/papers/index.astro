@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PaperList from '../../layouts/PaperList.astro';
-import { monthLabel } from '../../site';
+import { count, monthLabel } from '../../site';
 import { getPapers } from '../../content';
 
 const papers = await getPapers();
@@ -17,8 +17,7 @@ for (const p of papers) {
 <Base title="Papers" description="Every paper I've read, with short notes.">
   <h1>Papers</h1>
   <p class="lede">
-    {papers.length}
-    {papers.length === 1 ? 'paper' : 'papers'} read so far. ★ marks the ones I'd recommend.
+    {count(papers.length, 'paper')} read so far. ★ marks the ones I'd recommend.
   </p>
 
   {
