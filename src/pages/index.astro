@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PaperList from '../layouts/PaperList.astro';
 import PostList from '../layouts/PostList.astro';
 import LinkList from '../layouts/LinkList.astro';
-import { SITE, link } from '../site';
+import { SITE, link, count } from '../site';
 import { getPapers, getPosts, getLinks } from '../content';
 
 const papers = await getPapers();
@@ -16,7 +16,7 @@ const links = await getLinks();
   <p class="lede">{SITE.intro}</p>
 
   <h2 class="section-label">
-    Recently read <a href={link('/papers/')}>All {papers.length} papers →</a>
+    Recently read <a href={link('/papers/')}>All {count(papers.length, 'paper')} →</a>
   </h2>
   {papers.length ? <PaperList papers={papers.slice(0, 8)} /> : <p class="meta">No papers yet.</p>}
 
@@ -24,7 +24,7 @@ const links = await getLinks();
     links.length > 0 && (
       <>
         <h2 class="section-label">
-          Saved links <a href={link('/links/')}>All {links.length} links →</a>
+          Saved links <a href={link('/links/')}>All {count(links.length, 'link')} →</a>
         </h2>
         <LinkList links={links.slice(0, 5)} />
       </>

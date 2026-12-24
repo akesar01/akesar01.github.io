@@ -18,4 +18,7 @@ export const formatDate = (d: Date) =>
 export const monthLabel = (d: Date) =>
   d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+/** A number with its noun, pluralised: count(1, 'paper') → "1 paper", count(2, 'paper') → "2 papers". */
+export const count = (n: number, noun: string) => `${n} ${n === 1 ? noun : `${noun}s`}`;
+
 export const tagSlug = (t: string) => t.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

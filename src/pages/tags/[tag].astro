@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PaperList from '../../layouts/PaperList.astro';
-import { link, tagSlug } from '../../site';
+import { count, link, tagSlug } from '../../site';
 import { getPapers } from '../../content';
 
 export async function getStaticPaths() {
@@ -20,6 +20,6 @@ const { name, papers } = Astro.props;
 <Base title={`#${name}`} description={`Papers tagged ${name}.`}>
   <p class="meta"><a href={link('/papers/')}>← Papers</a></p>
   <h1>#{name}</h1>
-  <p class="lede">{papers.length} {papers.length === 1 ? 'paper' : 'papers'} with this tag.</p>
+  <p class="lede">{count(papers.length, 'paper')} with this tag.</p>
   <PaperList papers={papers} />
 </Base>
