@@ -12,6 +12,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { clean, extractTitle, linkSlug, slugify } from './lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let [kind, ...rest] = process.argv.slice(2);
@@ -37,14 +38,13 @@ if (!['paper', 'post', 'link'].includes(kind) || !input) {
 }
 
 const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
-const slugify = (s) =>
-  s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '');
 const yaml = (s) => JSON.stringify(s); // a JSON string is a valid YAML string
-const unescapeXml = (s) =>
-  s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-const clean = (s) => unescapeXml(s).replace(/\s+/g, ' ').trim();
 
 function write(dir, slug, content) {
+  if (!slug) {
+    console.error('Could not make a file name from the title: it has no Latin letters or digits.');
+    process.exit(1);
+  }
   const file = join(root, 'src/content', dir, `${slug}.md`);
   if (existsSync(file)) {
     console.error(`Already exists: ${file}`);
@@ -74,11 +74,7 @@ async function pageTitle(url) {
   try {
     const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (link-saver)' }, signal: AbortSignal.timeout(10000) });
     const html = (await res.text()).slice(0, 200000);
-    const og =
-      html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
-      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i)?.[1];
-    const title = og ?? html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
-    return title ? clean(title.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))) : '';
+    return extractTitle(html);
   } catch {
     return '';
   }
@@ -96,7 +92,7 @@ if (kind === 'link') {
   const title = (await pageTitle(url)) || `${parsed.hostname}${parsed.pathname}`.replace(/\/$/, '');
   write(
     'links',
-    slugify(title),
+    linkSlug(title, url),
     `---
 title: ${yaml(title)}
 url: ${yaml(url)}

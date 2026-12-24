@@ -10,7 +10,8 @@
     "check": "astro build && node --test \"scripts/*.test.mjs\"",
     "paper": "node scripts/new.mjs paper",
     "post": "node scripts/new.mjs post",
-    "link": "node scripts/new.mjs link"
+    "link": "node scripts/new.mjs link",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
