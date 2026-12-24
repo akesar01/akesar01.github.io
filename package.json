@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "check": "astro build && node --test \"scripts/*.test.mjs\"",
     "paper": "node scripts/new.mjs paper",
     "post": "node scripts/new.mjs post",
     "link": "node scripts/new.mjs link"
